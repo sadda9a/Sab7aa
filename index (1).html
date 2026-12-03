@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAB7A - السبحة الرقمية التفاعلية الفاخرة</title>
+  <meta name="description" content="سبحة رقمية تفاعلية بتصميم واقعي ثلاثي الأبعاد وفيزياء سحب الحبات بالإصبع، مع عداد أذكار ذكي ووضع الشاشة الكاملة." />
+  <meta name="keywords" content="سبحة, مسبحة رقمية, تسبيح, أذكار, SAB7A, سبحة إلكترونية" />
+  <meta name="theme-color" content="#0a132c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070e23;
+      --bg-royal: #0e1c42;
+      --gold: #eab308;
+      --gold-light: #fde047;
+      --gold-dark: #a16207;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(234, 179, 8, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #16295c 0%, var(--bg-royal) 45%, var(--bg-deep) 100%);
+      font-family: 'Tajawal', sans-serif;
+      color: var(--text-main);
+    }
+
+    /* النقش الهندسي الإسلامي في الخلفية */
+    .islamic-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23eab308' stroke-width='1.2'%3E%3Cpolygon points='60,5 75,45 115,60 75,75 60,115 45,75 5,60 45,45'/%3E%3Cpolygon points='60,20 88,32 100,60 88,88 60,100 32,88 20,60 32,32'/%3E%3Ccircle cx='60' cy='60' r='16'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 120px 120px;
+      z-index: 0;
+    }
+
+    #rosaryCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #rosaryCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold-light);
+      font-size: 0.95rem;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* قسم الذكر والعداد في الأعلى */
+    .dhikr-header {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 480px);
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .dhikr-ornament-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ornament-svg {
+      width: 34px;
+      height: 54px;
+      fill: none;
+      stroke: #cbd5e1;
+      stroke-width: 1.5;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .dhikr-text {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2rem, 6.5vw, 2.9rem);
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      line-height: 1.3;
+    }
+
+    .counter-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 108px;
+      padding: 8px 22px;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      background: rgba(8, 15, 36, 0.72);
+      box-shadow: 0 0 24px rgba(234, 179, 8, 0.25), inset 0 0 12px rgba(234, 179, 8, 0.12);
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease;
+    }
+
+    .counter-box.pulse {
+      transform: scale(1.08);
+    }
+
+    .counter-value {
+      font-family: 'Amiri', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .counter-target {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    /* تلميح السحب */
+    .swipe-hint {
+      position: fixed;
+      bottom: 92px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      background: rgba(7, 14, 35, 0.7);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      z-index: 6;
+      pointer-events: none;
+      animation: floatHint 2.2s infinite ease-in-out;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes floatHint {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* الشريط السفلي */
+    .bottom-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 520px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(10, 19, 44, 0.85);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      padding: 8px 10px;
+      border-radius: 20px;
+      z-index: 10;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn:hover {
+      color: var(--gold-light);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .dock-btn.support-highlight {
+      color: var(--gold-light);
+    }
+
+    /* وضع التركيز يخفي القوائم */
+    body.focus-mode .top-bar,
+    body.focus-mode .bottom-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(15px);
+    }
+    body.focus-mode .top-bar {
+      transform: translateY(-15px);
+    }
+    body.focus-mode .exit-focus-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .exit-focus-btn {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 12;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 24, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      width: min(94vw, 440px);
+      max-height: 84vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #11204b 0%, #09122c 100%);
+      border: 1px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .close-modal {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .dhikr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .dhikr-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .dhikr-item.selected {
+      border-color: var(--gold);
+      background: rgba(234, 179, 8, 0.14);
+    }
+
+    .custom-dhikr-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .input-field {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--gold) 0%, #ca8a04 100%);
+      color: #09122c;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* شبكة الخامات الـ 12 */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .theme-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .theme-card.active {
+      border-color: var(--gold);
+      background: rgba(234, 179, 8, 0.16);
+    }
+
+    .bead-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.6), inset 3px 3px 6px rgba(255,255,255,0.35);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid rgba(234, 179, 8, 0.2);
+    }
+
+    .stat-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    /* صفحة الدعم */
+    .support-box {
+      text-align: center;
+    }
+
+    .qr-wrapper {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 14px 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .paypal-link-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--gold);
+      padding: 10px;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      direction: ltr;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--gold);
+      color: #09122c;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="islamic-bg"></div>
+  <canvas id="rosaryCanvas"></canvas>
+
+  <!-- زر الخروج من وضع التركيز -->
+  <button class="icon-btn exit-focus-btn" id="exitFocusBtn" title="إظهار القوائم">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+
+  <!-- الشريط العلوي -->
+  <header class="top-bar">
+    <div class="brand-badge">
+      <span>✦</span>
+      <span>SAB7A</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn active" id="soundToggleBtn" title="الصوت والاهتزاز">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="icon-btn" id="focusModeBtn" title="وضع التركيز">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+      <button class="icon-btn" id="fullscreenBtn" title="ملء الشاشة">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+      <button class="icon-btn" id="resetCounterBtn" title="تصفير العداد الحالي">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- الذكر والعداد -->
+  <section class="dhikr-header">
+    <div class="dhikr-ornament-row">
+      <svg class="ornament-svg" viewBox="0 0 40 70">
+        <path d="M35,5 C15,10 10,25 25,35 C10,45 15,60 35,65 M28,15 C18,20 18,30 28,35 C18,40 18,50 28,55 M12,35 L22,35" />
+      </svg>
+      <h1 class="dhikr-text" id="currentDhikrText">الله أكبر</h1>
+      <svg class="ornament-svg" viewBox="0 0 40 70" style="transform: scaleX(-1);">
+        <path d="M35,5 C15,10 10,25 25,35 C10,45 15,60 35,65 M28,15 C18,20 18,30 28,35 C18,40 18,50 28,55 M12,35 L22,35" />
+      </svg>
+    </div>
+    <div class="counter-box" id="counterBox">
+      <div class="counter-value" id="counterValue">0</div>
+      <div class="counter-target" id="counterTarget">الهدف: 33</div>
+    </div>
+  </section>
+
+  <!-- تلميح السحب بالإصبع -->
+  <div class="swipe-hint" id="swipeHint">
+    <span>اسحب الحبة للأعلى ↑</span>
+  </div>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-dock">
+    <button class="dock-btn" data-modal="dhikrModal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>الأذكار</span>
+    </button>
+    <button class="dock-btn" data-modal="themesModal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>12 خامة</span>
+    </button>
+    <button class="dock-btn" data-modal="statsModal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>الإحصائيات</span>
+    </button>
+    <button class="dock-btn support-highlight" data-modal="supportModal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>ادعم المشروع</span>
+    </button>
+  </nav>
+
+  <!-- نافذة الأذكار -->
+  <div class="modal-backdrop" id="dhikrModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">اختر الذكر أو أضف ذكراً</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="dhikr-list" id="dhikrList"></div>
+      <div class="custom-dhikr-form">
+        <input type="text" id="newDhikrInput" class="input-field" placeholder="اكتب ذكراً مخصصاً..." />
+        <input type="number" id="newTargetInput" class="input-field" style="max-width: 85px;" value="33" min="1" />
+        <button class="primary-btn" id="addDhikrBtn">إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الخامات الـ 12 -->
+  <div class="modal-backdrop" id="themesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">اختر خامة السبحة (12 خامة)</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="themes-grid" id="themesGrid"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الإحصائيات -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">إحصائيات التسبيح</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statToday">0</div>
+          <div>تسبيحات اليوم</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div>المجموع الكلي</div>
+        </div>
+      </div>
+      <button class="secondary-btn" id="resetAllStatsBtn" style="width: 100%;">إعادة ضبط الإحصائيات</button>
+    </div>
+  </div>
+
+  <!-- نافذة الدعم المالي PayPal -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="modal-card support-box">
+      <div class="modal-header">
+        <h2 class="modal-title">دعم تطوير مشروع SAB7A</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+        مساهمتك تساعد في استمرار تطوير تطبيق <strong>SAB7A</strong> ومشاريع <strong>SADA9A</strong> النافعة وإبقائها مجانية بالكامل بدون إعلانات مزعجة.
+      </p>
+      <div class="qr-wrapper">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://paypal.me/aymanehimself" alt="PayPal QR Code" width="160" height="160" style="display:block;" />
+      </div>
+      <div class="paypal-link-box">https://paypal.me/aymanehimself</div>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <a href="https://paypal.me/aymanehimself" target="_blank" rel="noopener noreferrer" class="primary-btn" style="flex: 1; min-width: 160px;">
+          الدعم عبر PayPal
+        </a>
+        <button class="secondary-btn" id="copyPaypalBtn">
+          نسخ الرابط
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg">تم النسخ بنجاح</div>
+
+  <script>
+    // 1. البيانات والحالة المحفوظة
+    const DEFAULT_DHIKRS = [
+      { text: 'الله أكبر', target: 33 },
+      { text: 'سبحان الله', target: 33 },
+      { text: 'الحمد لله', target: 33 },
+      { text: 'لا إله إلا الله', target: 100 },
+      { text: 'أستغفر الله العظيم', target: 100 },
+      { text: 'اللهم صلِّ وسلم على نبينا محمد', target: 100 },
+      { text: 'سبحان الله وبحمده سبحان الله العظيم', target: 100 }
+    ];
+
+    const BEAD_THEMES = [
+      { id: 'ebony_gold', name: 'أبنوس مطعّم بالذهب', c1: '#27272a', c2: '#09090b', dots: '#fde047', cord: '#78350f' },
+      { id: 'amber', name: 'كهرمان ملكي', c1: '#fbbf24', c2: '#b45309', dots: null, cord: '#92400e' },
+      { id: 'emerald', name: 'زمرد أخضر', c1: '#10b981', c2: '#064e3b', dots: '#a7f3d0', cord: '#065f46' },
+      { id: 'lapis', name: 'لازورد أزرق', c1: '#3b82f6', c2: '#1e3a8a', dots: '#fde047', cord: '#1d4ed8' },
+      { id: 'ruby', name: 'ياقوت أحمر', c1: '#ef4444', c2: '#7f1d1d', dots: null, cord: '#991b1b' },
+      { id: 'pearl', name: 'لؤلؤ أبيض', c1: '#ffffff', c2: '#cbd5e1', dots: null, cord: '#94a3b8' },
+      { id: 'turquoise', name: 'فيروز نيشابوري', c1: '#2dd4bf', c2: '#115e59', dots: '#134e4a', cord: '#0f766e' },
+      { id: 'sandalwood', name: 'خشب الصندل', c1: '#d97706', c2: '#78350f', dots: null, cord: '#451a03' },
+      { id: 'amethyst', name: 'جمشت بنفسجي', c1: '#a855f7', c2: '#4c1d95', dots: '#f3e8ff', cord: '#581c87' },
+      { id: 'onyx', name: 'عقيق أسود لامع', c1: '#3f3f46', c2: '#000000', dots: null, cord: '#52525b' },
+      { id: 'rose_quartz', name: 'مرو وردي', c1: '#f472b6', c2: '#831843', dots: null, cord: '#9d174d' },
+      { id: 'jade', name: 'يشم عتيق', c1: '#84cc16', c2: '#365314', dots: '#fef08a', cord: '#3f6212' }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('sab7a_state_v2')) || {
+      dhikrs: DEFAULT_DHIKRS,
+      activeDhikrIdx: 0,
+      count: 0,
+      todayCount: 0,
+      totalCount: 0,
+      lastDate: new Date().toDateString(),
+      themeId: 'ebony_gold',
+      sound: true
+    };
+
+    if (state.lastDate !== new Date().toDateString()) {
+      state.todayCount = 0;
+      state.lastDate = new Date().toDateString();
+    }
+
+    function saveState() {
+      localStorage.setItem('sab7a_state_v2', JSON.stringify(state));
+    }
+
+    // 2. الصوت الواقعي لنقر الحجر (Web Audio API)
+    let audioCtx = null;
+    function playBeadClick() {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
+
+    // 3. فيزياء ورسم السبحة المنحنية من أسفل اليسار إلى أعلى اليمين
+    const canvas = document.getElementById('rosaryCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // منحنى بيزيه يمتد من أسفل اليسار إلى أعلى اليمين تماماً كما في الصورة
+    function getCurvePoint(t) {
+      const p0 = { x: width * 0.22, y: height * 1.06 };
+      const p1 = { x: width * 0.25, y: height * 0.56 };
+      const p2 = { x: width * 0.58, y: height * 0.34 };
+      const p3 = { x: width * 1.04, y: height * 0.27 };
+
+      const u = 1 - t;
+      const tt = t * t;
+      const uu = u * u;
+      const uuu = uu * u;
+      const ttt = tt * t;
+
+      const x = uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x;
+      const y = uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y;
+
+      // المماس لحساب زاوية ميل الحبة مع الخيط
+      const dx = 3 * uu * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * tt * (p3.x - p2.x);
+      const dy = 3 * uu * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * tt * (p3.y - p2.y);
+      const angle = Math.atan2(dy, dx);
+
+      return { x, y, angle };
+    }
+
+    // مواقع الحبات على طول الخيط (تترك مسافة فارغة في الوسط لحركة السحب)
+    const BEAD_SLOTS = [-0.08, 0.02, 0.12, 0.62, 0.74, 0.86, 0.98];
+    let dragProgress = 0; // 0 -> 1 أثناء سحب الحبة من الأسفل للأعلى
+    let isDragging = false;
+    let startPos = null;
+    let animVelocity = 0;
+    let animatingComplete = false;
+
+    function drawBead(x, y, angle, theme, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      const rx = Math.min(width, height) * 0.068;
+      const ry = rx * 0.74;
+
+      // ظل الحبة على الخلفية
+      ctx.beginPath();
+      ctx.ellipse(6, 10, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.fill();
+
+      // جسم الحبة ثلاثي الأبعاد
+      const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, rx * 0.1, 0, 0, rx * 1.15);
+      grad.addColorStop(0, theme.c1);
+      grad.addColorStop(1, theme.c2);
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // النقش الذهبي المنقّط (مثل حبات الأبنوس في الصورة)
+      if (theme.dots) {
+        ctx.fillStyle = theme.dots;
+        const rows = [-0.36, -0.18, 0, 0.18, 0.36];
+        rows.forEach((ryFactor, rIdx) => {
+          const cols = rIdx % 2 === 0 ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.34, -0.11, 0.11, 0.34];
+          cols.forEach(rxFactor => {
+            ctx.beginPath();
+            ctx.arc(rx * rxFactor, ry * ryFactor, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+      }
+
+      // لمعة الإضاءة العلوية
+      const shine = ctx.createRadialGradient(-rx * 0.35, -ry * 0.4, 1, -rx * 0.25, -ry * 0.3, rx * 0.55);
+      shine.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shine;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      const theme = BEAD_THEMES.find(t => t.id === state.themeId) || BEAD_THEMES[0];
+
+      // رسم الخيط المنحني
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const pt = getCurvePoint(i / 60);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = theme.cord;
+      ctx.lineWidth = 4.2;
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+
+      // تحديث حركة السحب التلقائية عند الإفلات
+      if (!isDragging) {
+        if (animatingComplete) {
+          dragProgress += 0.085;
+          if (dragProgress >= 1) {
+            dragProgress = 0;
+            animatingComplete = false;
+            incrementCount();
+          }
+        } else if (dragProgress > 0.001) {
+          dragProgress *= 0.82;
+          if (dragProgress < 0.005) dragProgress = 0;
+        }
+      }
+
+      // رسم الحبات الثابتة والحبة المتحركة
+      BEAD_SLOTS.forEach((slotT, index) => {
+        let t = slotT;
+        if (index === 2) {
+          // الحبة النشطة التي تُسحب من الأسفل إلى الأعلى
+          t = slotT + dragProgress * (0.50 - slotT);
+        } else if (index < 2) {
+          // الحبات السفلية تتقدم خطوة للأعلى مع السحب
+          t = slotT + dragProgress * 0.10;
+        } else if (index === 3 && dragProgress > 0.65) {
+          // ارتداد خفيف للحبة العلوية عند اصطدام الحبة المسحوبة بها
+          const bump = Math.sin(((dragProgress - 0.65) / 0.35) * Math.PI) * 0.025;
+          t = slotT + bump;
+        }
+
+        if (t >= -0.15 && t <= 1.08) {
+          const pt = getCurvePoint(t);
+          const scale = index === 2 ? 1 + Math.sin(dragProgress * Math.PI) * 0.08 : 1;
+          drawBead(pt.x, pt.y, pt.angle, theme, scale);
+        }
+      });
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // 4. التحكم بالسحب بالإصبع فقط (Swipe / Drag من الأسفل للأعلى)
+    function onPointerDown(e) {
+      if (animatingComplete) return;
+      isDragging = true;
+      startPos = { x: e.clientX, y: e.clientY };
+      document.getElementById('swipeHint').style.opacity = '0';
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging || !startPos) return;
+      const dx = e.clientX - startPos.x;
+      const dy = startPos.y - e.clientY; // السحب للأعلى موجب
+      const diagonalSwipe = (dy * 0.8 + dx * 0.6);
+      const maxSwipeDist = Math.min(width, height) * 0.32;
+      dragProgress = Math.max(0, Math.min(1, diagonalSwipe / maxSwipeDist));
+
+      if (dragProgress >= 0.92) {
+        isDragging = false;
+        animatingComplete = true;
+      }
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragProgress > 0.36) {
+        animatingComplete = true;
+      }
+      startPos = null;
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    // 5. تحديث العداد والواجهة
+    function incrementCount() {
+      state.count++;
+      state.todayCount++;
+      state.totalCount++;
+      saveState();
+      playBeadClick();
+
+      const box = document.getElementById('counterBox');
+      box.classList.remove('pulse');
+      void box.offsetWidth;
+      box.classList.add('pulse');
+      updateUI();
+    }
+
+    function updateUI() {
+      const current = state.dhikrs[state.activeDhikrIdx] || state.dhikrs[0];
+      document.getElementById('currentDhikrText').textContent = current.text;
+      document.getElementById('counterValue').textContent = state.count;
+      document.getElementById('counterTarget').textContent = `الهدف: ${current.target}`;
+      document.getElementById('statToday').textContent = state.todayCount;
+      document.getElementById('statTotal').textContent = state.totalCount;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // 6. أزرار التحكم (ملء الشاشة، التركيز، الصوت، التصفير)
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('focusModeBtn').addEventListener('click', () => {
+      document.body.classList.add('focus-mode');
+    });
+
+    document.getElementById('exitFocusBtn').addEventListener('click', () => {
+      document.body.classList.remove('focus-mode');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      state.sound = !state.sound;
+      e.currentTarget.classList.toggle('active', state.sound);
+      saveState();
+      showToast(state.sound ? 'تم تفعيل الصوت والاهتزاز' : 'تم كتم الصوت');
+    });
+
+    document.getElementById('resetCounterBtn').addEventListener('click', () => {
+      state.count = 0;
+      saveState();
+      updateUI();
+      showToast('تم تصفير العداد الحالي');
+    });
+
+    // 7. النوافذ المنبثقة والقوائم
+    document.querySelectorAll('[data-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.getAttribute('data-modal');
+        document.getElementById(modalId).classList.add('open');
+        if (modalId === 'dhikrModal') renderDhikrList();
+        if (modalId === 'themesModal') renderThemesGrid();
+      });
+    });
+
+    document.querySelectorAll('.close-modal, .modal-backdrop').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el) {
+          document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+        }
+      });
+    });
+
+    function renderDhikrList() {
+      const list = document.getElementById('dhikrList');
+      list.innerHTML = '';
+      state.dhikrs.forEach((d, idx) => {
+        const item = document.createElement('div');
+        item.className = 'dhikr-item' + (idx === state.activeDhikrIdx ? ' selected' : '');
+        item.innerHTML = `<span style="font-weight:700;">${d.text}</span><span style="color:var(--gold-light); font-size:0.85rem;">الهدف: ${d.target}</span>`;
+        item.onclick = () => {
+          state.activeDhikrIdx = idx;
+          state.count = 0;
+          saveState();
+          updateUI();
+          document.getElementById('dhikrModal').classList.remove('open');
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('addDhikrBtn').addEventListener('click', () => {
+      const text = document.getElementById('newDhikrInput').value.trim();
+      const target = parseInt(document.getElementById('newTargetInput').value, 10) || 33;
+      if (!text) return;
+      state.dhikrs.push({ text, target });
+      state.activeDhikrIdx = state.dhikrs.length - 1;
+      state.count = 0;
+      document.getElementById('newDhikrInput').value = '';
+      saveState();
+      updateUI();
+      renderDhikrList();
+    });
+
+    function renderThemesGrid() {
+      const grid = document.getElementById('themesGrid');
+      grid.innerHTML = '';
+      BEAD_THEMES.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'theme-card' + (t.id === state.themeId ? ' active' : '');
+        card.innerHTML = `
+          <div class="bead-preview" style="background: radial-gradient(circle at 30% 30%, ${t.c1}, ${t.c2});"></div>
+          <div style="font-size: 0.78rem; font-weight: 700;">${t.name}</div>
+        `;
+        card.onclick = () => {
+          state.themeId = t.id;
+          saveState();
+          renderThemesGrid();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('resetAllStatsBtn').addEventListener('click', () => {
+      state.todayCount = 0;
+      state.totalCount = 0;
+      saveState();
+      updateUI();
+      showToast('تم تصفير جميع الإحصائيات');
+    });
+
+    document.getElementById('copyPaypalBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText('https://paypal.me/aymanehimself').then(() => {
+        showToast('تم نسخ رابط PayPal بنجاح');
+      });
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
